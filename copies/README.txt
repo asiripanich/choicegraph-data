@@ -1,0 +1,1 @@
+The timetable of South East Queensland as downloaded on 26 December 2026, (c) State of Queensland (Department of Transport and Main Roads), Translink, CC BY 4.0. Its publisher replaces it every day, so it waits here until the release brisbane-1 has it.
