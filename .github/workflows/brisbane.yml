@@ -26,7 +26,11 @@ jobs:
       number: ${{ steps.about.outputs.number }}
       new: ${{ steps.about.outputs.new }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: This repository   # its commits have SHA-256 names, which actions/checkout v4 can't fetch
+        run: |
+          git clone --quiet --depth 1 --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git fetch --quiet --depth 1 origin "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
       - name: What release.yaml says
         id: about
         env:
@@ -69,7 +73,11 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: brisbane-${{ needs.build.outputs.number }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: This repository   # its commits have SHA-256 names, which actions/checkout v4 can't fetch
+        run: |
+          git clone --quiet --depth 1 --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git fetch --quiet --depth 1 origin "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: brisbane
