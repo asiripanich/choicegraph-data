@@ -23,6 +23,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+import h5py
+import numpy as np
 import polars as pl
 import yaml
 
@@ -155,6 +157,57 @@ def tried(clone: Path, out: Path) -> None:
         run("-m", "choicegraph", "run", copy / "calibrated", "--sample", 5000, "--name", "try")
 
 
+def compared(new: Path, address: str) -> None:
+    """How far the small Brisbane is from an earlier one. Another machine may change the last digits; a new recipe changes more."""
+    with tempfile.TemporaryDirectory() as name:
+        old, now = Path(name) / "old", Path(name) / "new"
+        with urllib.request.urlopen(address, timeout=60) as answer, tarfile.open(fileobj=answer, mode="r|gz") as tar:
+            tar.extractall(old, filter="data")
+        with tarfile.open(new) as tar:
+            tar.extractall(now, filter="data")
+        say(f"compared with {address}")
+        for path in sorted({p.relative_to(top) for top in (old, now) for p in top.rglob("*") if p.is_file()}):
+            a, b = old / path, now / path
+            if not (a.exists() and b.exists()):
+                print(f"  {path}: only in the {'new' if b.exists() else 'old'} one")
+            elif a.read_bytes() == b.read_bytes():
+                print(f"  {path}: the same")
+            elif path.suffix == ".omx":
+                print(f"  {path}: {tables_apart(a, b)}")
+            elif path.suffix == ".csv":
+                print(f"  {path}: {rows_apart(a, b)}")
+            else:
+                print(f"  {path}: another one, {a.stat().st_size:,} and {b.stat().st_size:,} bytes")
+
+
+def rows_apart(a: Path, b: Path) -> str:
+    old, new = (pl.read_csv(p, infer_schema_length=None) for p in (a, b))
+    if old.schema != new.schema or len(old) != len(new):
+        return f"other columns or rows: {old.shape} and {new.shape}"
+    out = []
+    for c in old.columns:
+        off = (old[c].ne_missing(new[c])).sum()
+        if off:
+            most = f", by at most {(old[c] - new[c]).abs().max():.3g}" if old[c].dtype.is_numeric() else ""
+            out.append(f"{c} in {off:,} of {len(old):,} rows{most}")
+    return "; ".join(out) or "the same values"
+
+
+def tables_apart(a: Path, b: Path) -> str:
+    with h5py.File(a) as old, h5py.File(b) as new:
+        if set(old["data"]) != set(new["data"]):
+            return "other tables"
+        apart = {k: np.abs(old["data"][k][()] - new["data"][k][()]) for k in old["data"]}
+    cells = sum(m.size for m in apart.values())
+    off = {k: int((m > 0).sum()) for k, m in apart.items()}
+    most = sorted(((float(m.max()), k) for k, m in apart.items()), reverse=True)[:5]
+    far = {limit: sum(int((m > limit).sum()) for m in apart.values()) / cells for limit in (0.15, 1)}
+    return (
+        f"{sum(off.values()) / cells:.3%} of the cells differ, {far[0.15]:.4%} by more than 0.1 and {far[1]:.4%} by more than 1; "
+        f"the most: {', '.join(f'{k} {v:.3g}' for v, k in most)}"
+    )
+
+
 def sums(out: Path) -> None:
     lines = []
     for path in sorted(p for p in out.iterdir() if p.name != "SHA256SUMS"):
@@ -179,6 +232,7 @@ def main() -> None:
         build(example)
     counted(example, about["expects"])
     pack_all(example, raw, out)
+    compared(out / "brisbane-small.tar.gz", about["before"])
     tried(clone, out)
     sums(out)
 
