@@ -1,0 +1,45 @@
+# The website: the files of web/site.txt, each taken from its release and checked, at <release>/<file>. No data goes into git.
+name: Website
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: This repository   # its commits have SHA-256 names, which actions/checkout v4 can't fetch
+        run: |
+          git clone --quiet --depth 1 --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git fetch --quiet --depth 1 origin "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+      - name: Every file of web/site.txt, from its release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir site
+          grep -v '^#' web/site.txt | while read -r tag file; do
+            test -n "$tag" || continue
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "site/$tag" -p "$file" -p SHA256SUMS
+            (cd "site/$tag" && grep " $file$" SHA256SUMS | sha256sum --check && rm SHA256SUMS)
+          done
+          du -sb site | awk '{ print $1 " bytes"; if ($1 > 1000000000) exit 1 }'
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
