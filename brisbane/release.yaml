@@ -1,5 +1,5 @@
 # Raise number for a new release: a merge that changes this file publishes it.
 number: 1
-choicegraph: 5a491def136e0942f4055800862913cc16eb2c73   # the recipe: examples/brisbane
+choicegraph: 35cf512871c69826f691a7ed1e1824f23e676208   # the recipe: examples/brisbane
 copies: https://raw.githubusercontent.com/asiripanich/choicegraph-data/9cc0d6aa54db35e864a07a5f91e289a0a8f467b29b0cdef60e2c3644f065519c/copies   # where files are that their publishers have replaced
 expects: {zones: 2121, homes: 1472194, people: 3780582}
