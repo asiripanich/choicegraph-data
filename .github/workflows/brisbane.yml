@@ -1,0 +1,89 @@
+# A pull request builds the Brisbane data and tries them. A merge that changes release.yaml does the same, and publishes a release.
+name: Brisbane
+
+on:
+  pull_request:
+    paths: ["brisbane/**", ".github/workflows/brisbane.yml"]
+  push:
+    branches: [main]
+    paths: ["brisbane/release.yaml"]
+
+concurrency:
+  group: brisbane-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  FORCE_COLOR: "0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      number: ${{ steps.about.outputs.number }}
+      new: ${{ steps.about.outputs.new }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: What release.yaml says
+        id: about
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(sed -n 's/^number: *\([0-9]*\).*/\1/p' brisbane/release.yaml)
+          commit=$(sed -n 's/^choicegraph: *\([0-9a-f]\{40\}\).*/\1/p' brisbane/release.yaml)
+          test -n "$number" && test -n "$commit"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/brisbane-$number" > /dev/null 2>&1; then new=false; else new=true; fi
+          printf 'number=%s\ncommit=%s\nnew=%s\n' "$number" "$commit" "$new" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: asiripanich/choicegraph
+          ref: ${{ steps.about.outputs.commit }}
+          path: choicegraph
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Build, pack and try
+        run: >
+          uv run --project choicegraph --python 3.12 --extra aequilibrae --with access-parser==0.0.6 --with rdata==1.1.0
+          --with fastexcel==0.22.0 python brisbane/make.py choicegraph out
+      - name: Say what came out
+        run: |
+          { echo '```'; cat out/SHA256SUMS; ls -l out; df -h .; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: brisbane
+          path: out
+          retention-days: 5
+          compression-level: 0
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: brisbane-${{ needs.build.outputs.number }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: brisbane
+          path: out
+      - name: Draft, with its files
+        run: |
+          (cd out && sha256sum --check SHA256SUMS)
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Brisbane ${TAG#brisbane-}" --notes-file brisbane/NOTES.md out/*
+      - name: Publish once every file is there and whole
+        run: |
+          mkdir back
+          gh release download "$TAG" --dir back
+          (cd back && sha256sum --check SHA256SUMS)
+          gh release edit "$TAG" --draft=false
+          { echo "Published $TAG. For choicegraph:"; echo '```'; while read -r sum file; do
+              echo "from: https://github.com/$GH_REPO/releases/download/$TAG/$file"; echo "sha256: $sum"
+            done < out/SHA256SUMS; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
