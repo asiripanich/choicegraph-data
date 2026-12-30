@@ -41,7 +41,8 @@ def say(text: str) -> None:
 
 def run(*words: object) -> None:
     say(" ".join(map(str, words)))
-    subprocess.run([sys.executable, *map(str, words)], check=True)
+    # not in this folder's parent: a clone named choicegraph there would be taken for the package
+    subprocess.run([sys.executable, *map(str, words)], check=True, cwd=HERE)
 
 
 def sources(example: Path, copies: str, to: Path) -> dict[str, list[Path]]:
