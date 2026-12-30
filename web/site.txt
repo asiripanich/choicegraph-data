@@ -1,0 +1,4 @@
+# What the website serves, at <site>/<release>/<file>. A page in a browser can't read a release file, but it can read these.
+# Every deployment replaces the whole site, so a line never goes away. A site holds about 1 GB.
+brisbane-1 brisbane-small.tar.gz
+brisbane-1-web brisbane-web.tar.gz

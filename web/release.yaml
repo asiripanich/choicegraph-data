@@ -1,0 +1,4 @@
+# The data of the browser app. Raise number for a new release: a merge that changes this file publishes brisbane-DATA-web, or -web2 and so on.
+number: 1
+data: brisbane-1                                           # the release of this repository that it is cut from
+choicegraph: 10f60af6a0c4807dce86d6b6443045e265b5cdb3      # the recipe: examples/brisbane/web.py
