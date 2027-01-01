@@ -21,7 +21,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: This repository   # its commits have SHA-256 names, which actions/checkout v4 can't fetch
+      - name: This repository   # its commits have SHA-256 names: plain git fetches them
         run: |
           git clone --quiet --depth 1 --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
           git fetch --quiet --depth 1 origin "$GITHUB_SHA"
