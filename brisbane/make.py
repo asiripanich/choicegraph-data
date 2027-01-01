@@ -149,7 +149,7 @@ def tried(clone: Path, out: Path) -> None:
             with tarfile.open(out / f"brisbane-{archive}.tar.gz") as tar:
                 tar.extractall(copy / to, filter="data")
         for project in ("project", "survey", "calibrated", "tasha"):
-            run("-m", "choicegraph", "lint", copy / project)
+            run("-m", "choicegraph", "check", copy / project)
         settings = copy / "calibrated/project.yaml"
         text, ten = settings.read_text(encoding="utf-8"), "max_iterations: 10\n"
         if ten not in text:
