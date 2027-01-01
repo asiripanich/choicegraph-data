@@ -21,7 +21,8 @@ brisbane-run.tar.gz
   bell.csv, siblings.csv, stop_hours.csv,       CC BY 4.0        made from: survey
   stop_purposes.csv
 brisbane-roads.tar.gz
-  road_links.parquet                            ODbL 1.0         made from: roads and paths
+  road_links.parquet, road_turns.parquet        ODbL 1.0         made from: roads and paths, traffic lights, people, jobs
+  transit_segments.parquet, walk_links.parquet  ODbL 1.0         made from: timetable, roads and paths
   other_traffic.omx                             ODbL 1.0         made from: survey, census, people, jobs, roads and paths
 brisbane-survey.tar.gz
   everything                                    CC BY 4.0        made from: survey; cars.csv also from the census
@@ -71,6 +72,10 @@ Jobs: jobs-of-brisbane-city-by-sa2.csv, Industry employment by place of work, no
 
 Roads and paths: seq_roads.parquet, rows and columns cut from Overture Maps, release 2026-12-16.0, layer transportation/segment
   Credit     (c) OpenStreetMap contributors, https://www.openstreetmap.org/copyright; TomTom; Overture Maps Foundation
+  Licence    ODbL 1.0
+
+Traffic lights: seq_lights.parquet, rows and columns cut from Overture Maps, release 2026-12-16.0, layer base/infrastructure
+  Credit     (c) OpenStreetMap contributors, https://www.openstreetmap.org/copyright; Overture Maps Foundation
   Licence    ODbL 1.0
 
 Places: seq_places.parquet, shops, schools, offices and others without names or addresses: rows and columns cut from Overture Maps,

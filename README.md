@@ -7,7 +7,7 @@ models. **The files are in the [releases](https://github.com/asiripanich/choiceg
 flowchart LR
   P["Public files<br/>survey, timetable, map, census"] --> B["Built by the recipe<br/>of choicegraph"]
   B --> C["Tried:<br/>a run on the packed files"]
-  C --> R["Release<br/>brisbane-1"]
+  C --> R["Release<br/>brisbane-2"]
   R --> U["Your computer"]
 ```
 
@@ -18,7 +18,7 @@ South East Queensland: 2,121 zones, 1.5 million homes and 3.8 million people, ma
 | File | What is in it | Size |
 | --- | --- | --- |
 | `brisbane-run.tar.gz` | all that a run of the models reads: zones, homes, people, travel times | 290 MB |
-| `brisbane-roads.tar.gz` | the roads and the other traffic on them, for runs that put the cars on the roads | 225 MB |
+| `brisbane-roads.tar.gz` | the roads with their traffic lights, the other traffic, and the transit lines, for runs that put cars on the roads and riders on the lines | 225 MB |
 | `brisbane-survey.tar.gz` | the travel survey as tables, to estimate and calibrate the models on | 9 MB |
 | `brisbane-small.tar.gz` | 327 suburbs and 5,000 homes, for the browser app | 9 MB |
 | `brisbane-sources.tar` | the public files as they were, as some publishers replace theirs | 235 MB |
