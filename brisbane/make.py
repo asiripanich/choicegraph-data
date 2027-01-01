@@ -31,10 +31,11 @@ import yaml
 HERE = Path(__file__).resolve().parent
 LICENCES = HERE / "LICENCES.txt"
 WRITTEN = 1_798_502_400  # what the packed files say, so that the same files pack the same
-ROADS = ("road_links.parquet", "other_traffic.omx")  # of project/inputs: what only the loop with the roads reads
+# Of project/inputs: what only the loop with the roads reads, which puts the riders on the lines too
+ROADS = ("road_links.parquet", "road_turns.parquet", "other_traffic.omx", "transit_segments.parquet", "walk_links.parquet")
 # The raw files that are passed on, by their name in sources.csv. Not the survey (its publisher keeps old releases), the areas (the
 # file of a package under the GPL), and the ages and commutes (the publisher's page names no licence for these two)
-PASSED_ON = ("timetable", "roads", "places", "residents", "census", "jobs", "tickets")
+PASSED_ON = ("timetable", "roads", "lights", "places", "residents", "census", "jobs", "tickets")
 
 
 def say(text: str) -> None:
@@ -148,7 +149,7 @@ def tried(clone: Path, out: Path) -> None:
             with tarfile.open(out / f"brisbane-{archive}.tar.gz") as tar:
                 tar.extractall(copy / to, filter="data")
         for project in ("project", "survey", "calibrated", "tasha"):
-            run("-m", "choicegraph", "lint", copy / project)
+            run("-m", "choicegraph", "check", copy / project)
         settings = copy / "calibrated/project.yaml"
         text, ten = settings.read_text(encoding="utf-8"), "max_iterations: 10\n"
         if ten not in text:
