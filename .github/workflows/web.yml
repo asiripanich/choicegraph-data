@@ -26,7 +26,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: This repository   # its commits have SHA-256 names, which actions/checkout v4 can't fetch
+      - name: This repository   # its commits have SHA-256 names: plain git fetches them
         run: |
           git clone --quiet --depth 1 --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
           git fetch --quiet --depth 1 origin "$GITHUB_SHA"
@@ -41,13 +41,13 @@ jobs:
           if [ "$number" = 1 ]; then tag="$data-web"; else tag="$data-web$number"; fi
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" > /dev/null 2>&1; then new=false; else new=true; fi
           printf 'tag=%s\ndata=%s\ncommit=%s\nnew=%s\n' "$tag" "$data" "$commit" "$new" | tee -a "$GITHUB_OUTPUT"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: asiripanich/choicegraph
           ref: ${{ steps.about.outputs.commit }}
           path: choicegraph
           persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: The files it is cut from
         env:
           DATA: ${{ steps.about.outputs.data }}
@@ -67,7 +67,7 @@ jobs:
         run: |
           { echo '```'; cat out/SHA256SUMS; ls -l out; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cat out/SHA256SUMS
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web
           path: out
@@ -85,12 +85,12 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.build.outputs.tag }}
     steps:
-      - name: This repository   # its commits have SHA-256 names, which actions/checkout v4 can't fetch
+      - name: This repository   # its commits have SHA-256 names: plain git fetches them
         run: |
           git clone --quiet --depth 1 --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
           git fetch --quiet --depth 1 origin "$GITHUB_SHA"
           git checkout --quiet --detach FETCH_HEAD
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: web
           path: out
